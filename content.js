@@ -2,8 +2,15 @@
 const ids=['early','ancient','industrial','electrical','digital']
 const ERA=Object.fromEntries(LESSON.stages.map((s,i)=>[ids[i],{...s,id:ids[i],name:s.name.en+'|'+s.name.zh,period:s.period.en+'|'+s.period.zh,image:'assets/stages/'+ids[i]+'.webp'}]))
 const PURPOSE={food:'Food & Drinks|食物与饮水',clothing:'Clothing|衣物',shelter:'Shelter|居住',transport:'Transportation|交通'}
-const INNOVATION={improvement:'Improvement|改进型创新',brand:'Brand-new Innovation|全新型创新'}
-const DEFINITIONS={improvement:'An existing solution works better.|让已有的解决方案更好用。',brand:'People gain a substantially new ability.|人们获得一种重要的全新能力。'}
+// Shared across chapters. The two labels describe the degree of change in a comparison.
+const INNOVATION=Object.freeze({
+ incremental:'Incremental Innovation|渐进式创新',
+ radical:'Disruptive / Radical Innovation|颠覆式/突破性创新'
+})
+const DEFINITIONS=Object.freeze({
+ incremental:'Small changes help an existing solution do its job better.|通过逐步改进，让已有的解决方案更好地发挥作用。',
+ radical:'A major change makes something possible that the earlier solution could not do.|重大突破让人们能做到原来的方法做不到的事。'
+})
 const OBJECTS={}
 const core=LESSON.objects
 // id, name (or lesson default), milestone, function, human need, significance, clue, image stem
@@ -69,17 +76,18 @@ const HELP=[
 // Comparison-specific classifications. Each row stores a baseline and a testable change.
 const CASES={}
 function compare(id,before,image,after,change,type,reason,clue){
+ if(!Object.hasOwn(INNOVATION,type))throw new Error('Unknown degree of change for '+id)
  CASES[id]={id,before,image,after,change,type,reason,clue}
 }
-compare('sound','Wired headphones|有线耳机','wired','wireless','The music now reaches the headphones without a cable.|音乐现在无需连接线就能传到耳机。','improvement','To move freely while listening|听音乐时能自由活动','Could people already listen privately?|原来就能独自听音乐吗？')
-compare('cycling','Standard bicycle|普通自行车','bike','ebike','A motor now helps the rider pedal.|电机现在能辅助踩踏。','improvement','To ride farther with less effort|更省力地骑得更远','Think about riding uphill.|想想骑车上坡。')
-compare('stitch','Hand-operated sewing machine|手摇缝纫机','sewing','electric-sewing','A motor turns the wheel instead of a hand crank.|电机代替手摇柄转动轮子。','improvement','To sew faster and guide cloth with both hands|缝得更快，双手可引导布料','What was the hand doing before?|以前手在做什么？')
-compare('cooling','Earlier refrigerator|早期冰箱','old-fridge','eco-fridge','The same amount of food stays cold using less power.|冷藏同样多的食物，用电更少。','improvement','To save energy while keeping food fresh|保鲜的同时节约能源','Compare the electricity bills.|比较一下电费。')
-compare('flight','Ground travel before powered flight|动力飞行前的陆地出行','horse-drawn-carriage','plane','For the first time a pilot controlled a sustained, engine-powered flight in an airplane.|飞行员首次驾驶动力飞机进行持续、可控的飞行。','brand','To travel through the air under engine power|靠发动机动力在空中出行','Could a ground vehicle do this at all?|地面车辆能做到这一点吗？')
-compare('bones','Examining a hand from outside|从外部检查手部','hand','xray','Doctors could now make a picture of bones through the skin without surgery.|医生现在无需手术就能透过皮肤拍摄骨骼影像。','brand','To see a bone injury without an operation|无需手术就能看到骨伤','Could looking at skin show the shape of the bones within?|观察皮肤能看到里面骨骼的形状吗？')
+compare('sound','Wired headphones|有线耳机','wired','wireless','The music now reaches the headphones without a cable.|音乐现在无需连接线就能传到耳机。','incremental','To move freely while listening|听音乐时能自由活动','Could people already listen privately?|原来就能独自听音乐吗？')
+compare('cycling','Standard bicycle|普通自行车','bike','ebike','A motor now helps the rider pedal.|电机现在能辅助踩踏。','incremental','To ride farther with less effort|更省力地骑得更远','Think about riding uphill.|想想骑车上坡。')
+compare('stitch','Hand-operated sewing machine|手摇缝纫机','sewing','electric-sewing','A motor turns the wheel instead of a hand crank.|电机代替手摇柄转动轮子。','incremental','To sew faster and guide cloth with both hands|缝得更快，双手可引导布料','What was the hand doing before?|以前手在做什么？')
+compare('cooling','Earlier refrigerator|早期冰箱','old-fridge','eco-fridge','The same amount of food stays cold using less power.|冷藏同样多的食物，用电更少。','incremental','To save energy while keeping food fresh|保鲜的同时节约能源','Compare the electricity bills.|比较一下电费。')
+compare('flight','Ground travel before powered flight|动力飞行前的陆地出行','horse-drawn-carriage','plane','For the first time a pilot controlled a sustained, engine-powered flight in an airplane.|飞行员首次驾驶动力飞机进行持续、可控的飞行。','radical','To travel through the air under engine power|靠发动机动力在空中出行','Could a ground vehicle do this at all?|地面车辆能做到这一点吗？')
+compare('bones','Looking at the hand|观察手部外观','hand','xray','With X-rays, doctors could see the bones inside the hand without surgery.|借助X光，医生无需手术就能看到手部的骨骼。','radical','To see a bone injury without an operation|无需手术就能看到骨伤','What can the X-ray show that you cannot see from the outside?|X光能显示哪些从外表看不到的细节？')
 const INNOVATION_POOL=Object.keys(CASES)
-compare('robot','Push vacuum cleaner|手推吸尘器','vacuum','robot','Compare floor cleaning. A digital map lets the cleaner move without someone pushing it.|比较地面清洁方式。数字地图让机器无需人推就能移动。','improvement','To clean with less human effort|让清洁更省力','Could the earlier machine already remove dust?|以前的机器已经能吸尘吗？')
-compare('watch','Time-only wristwatch|仅能显示时间的手表','analog','watch','Compare receiving live phone messages on your wrist. The old watch could only tell time.|比较在手腕上接收手机即时消息的能力。旧手表只能显示时间。','brand','To see messages without taking out a phone|不用拿出手机就能看消息','Could the earlier watch receive a message at all?|旧手表能接收消息吗？')
+compare('robot','Push vacuum cleaner|手推吸尘器','vacuum','robot','Compare floor cleaning. A digital map lets the cleaner move without someone pushing it.|比较地面清洁方式。数字地图让机器无需人推就能移动。','incremental','To clean with less human effort|让清洁更省力','Could the earlier machine already remove dust?|以前的机器已经能吸尘吗？')
+compare('watch','Time-only wristwatch|仅能显示时间的手表','analog','watch','Compare receiving live phone messages on your wrist. The old watch could only tell time.|比较在手腕上接收手机即时消息的能力。旧手表只能显示时间。','radical','To see messages without taking out a phone|不用拿出手机就能看消息','Could the earlier watch receive a message at all?|旧手表能接收消息吗？')
 const QUIZ=['watch','robot']
 const CHAPTERS=[
  {name:'Discover Technology|科技发现',scenes:[1,2,3,4,5]},
@@ -91,7 +99,7 @@ const GAMES=[
  {name:'Mystery Tech Vault|神秘科技仓库',goal:'Match clues to objects and explain their jobs.|根据线索找出物品，说明它们的用途。',dimension:'Technology Recognition & Function|科技识别与功能',image:'bag',mode:'vault',pool:BAG,count:5},
  {name:'Repair the Timeline|修复时间线',goal:'Restore five stages and trace changing solutions.|还原五个阶段，追踪解决方案的变化。',dimension:'Historical Understanding|历史理解',image:'steam-locomotive',mode:'history',pool:TIMELINE_POOL,count:10,unknown:2,chains:2},
  {name:'Technology for Humanity|服务人类的科技',goal:'Sort tools by need and help a community.|按需求分类，帮助社区解决问题。',dimension:'Human Needs & Applications|人类需求与运用',image:'bike',mode:'community',pool:Object.keys(PURPOSE_POOL),count:8,scenarios:3},
- {name:'Innovation Laboratory|创新实验室',goal:'Compare each change and explain why it matters.|比较变化并解释原因。',dimension:'Innovation Analysis|创新分析',image:'plane',mode:'lab',pool:INNOVATION_POOL,count:6},
+ {name:'Innovation Laboratory|创新实验室',goal:'Classify innovations by how much they change a solution.|根据变化程度给创新分类。',dimension:'Innovation Analysis|创新分析',image:'plane',mode:'lab',pool:INNOVATION_POOL,count:6},
  {name:"Explorer’s Final Challenge|探索者终极挑战",goal:'Investigate one unfamiliar device and share an idea.|研究一种新设备，分享你的想法。',dimension:'Integrated Application|综合运用',image:'book',mode:'mission',pool:QUIZ,count:1}
 ].map((g,i)=>({...g,id:i+1,chapter:1,requires:i,rewards:'completed objects',tasks:[2*g.count,ids.length+g.count+g.unknown+4*g.chains,g.count+g.scenarios,2*g.count,4][i]}))
 GAMES.forEach(g=>g.max=g.tasks*3)

@@ -78,7 +78,7 @@ function cues(t){
  const {kind:k,id,j}=t,o=OBJECTS[id],c=CASES[id],v=ERA[id]
  const common='Look at what the object does, then match it to a problem.|先观察物品的作用，再找出对应的问题。'
  const time='Look for clues about materials, power or information.|留意材料、动力或信息方面的线索。'
- const type='Could people already do this job? Focus on the ability in this comparison.|以前能做这件事吗？关注本次比较的能力。'
+ const type='Does the change improve how people do a task, or let them do something they could not do before?|这项变化是逐步改进原有做法，还是让人们能做到以前做不到的事？'
  switch(k){
  case 'guess':return ['Which object fits the clue?|哪件物品符合线索？',byNeed(id),functional(id),joinPair(o.name,o.clue)]
  case 'function':return ['What problem does this technology help humans solve?|这项科技帮助人类解决了什么问题？',byNeed(id),o.clue,full(id)]
@@ -89,7 +89,7 @@ function cues(t){
  case 'same':return ['Which human need stayed the same?|哪种人类需求保持不变？','Look for a job all three can do.|想想三者都能做什么。',CHAINS[id].hint,CHAINS[id].why]
  case 'purpose':return ['Select an object, then tap the need it meets here.|先选物品，再点它在这里满足的需求。',common,functional(id),joinPair(byNeed(id),why(id))]
  case 'help':{const a=HELP.find(x=>x[0]===id);return [a[1],a[2],functional(id),full(id)]}
- case 'compare':return ['What kind of innovation is this change?|这项变化属于哪一类创新？',type,c.clue,pair(DEFINITIONS[c.type],c.change)] 
+ case 'compare':return ['Which type of innovation fits this change?|按变化程度来看，这属于哪类创新？',type,c.clue,pair(DEFINITIONS[c.type],why(c.after))]
  case 'reason':return ['Why might people develop this solution?|人们为什么要开发这种解决方案？',c.clue,c.change,pair(c.change,why(c.after))]
  case 'recognise':return ['What is this technology?|这是什么科技？',common,byNeed(id),joinPair(o.name,o.clue)]
  }
@@ -140,6 +140,11 @@ function restore(){
   run.i=old.i;run.draft=old.draft.slice(0,350)
   run.tasks.forEach((t,i)=>{
    const a=old.tasks[i]
+   // A saved attempt may use the original v0.2 answer IDs. Preserve its score and position.
+   if(t.kind==='compare'){
+    if(a.last==='improvement')a.last='incremental'
+    if(a.last==='brand')a.last='radical'
+   }
    if(!validInt(a.attempts)||typeof a.hint!=='boolean'||!validInt(a.stars)||a.stars&&(!a.attempts||a.stars!==points(a))||(a.attempts===0)!==(a.last===null)||a.last!==null&&!t.options.includes(a.last)||!!a.stars!==(a.last===t.answer)||a.first!==(a.attempts?!!a.stars&&a.attempts===1:null))throw Error()
    if(i>run.i&&a.attempts&&(!sorts[t.kind]||run.tasks[run.i]?.kind!==t.kind))throw Error()
    if(i<run.i&&!a.stars&&(!sorts[t.kind]||run.tasks[run.i]?.kind!==t.kind))throw Error()

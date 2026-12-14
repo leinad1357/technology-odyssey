@@ -1,7 +1,8 @@
 const app=$('app')
 const bi=str=>{const [en,zh]=str.split('|');return '<span class="pair">'+en+(zh?'<span class="zh" lang="zh-CN">'+zh+'</span>':'')+'</span>'}
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
-const img=(id,cls='art')=>'<img class="'+cls+'" alt="" src="'+(id==='hand'?'assets/icons/hand.svg':OBJECTS[id]?.image||'assets/objects/'+id+'.webp')+'">'
+const objectImage=id=>OBJECTS[id]?.image||'assets/objects/'+id+'.webp'
+const img=(id,cls='art')=>'<img class="'+cls+'" alt="" src="'+objectImage(id)+'">'
 const icon=id=>'<img class="icon" alt="" src="assets/icons/'+id+'.svg">'
 const btn=(act,label,cls='',extra='')=>'<button class="btn '+cls+'" data-action="'+act+'" '+extra+'>'+label+'</button>'
 const b=(act,label,cls='')=>btn(act,bi(label),cls)
@@ -36,6 +37,8 @@ function home(){
  <details><summary>About This Unit · 关于本单元</summary>
  <h3>Lines of Inquiry · 探究线索</h3>${['Different types of scientific and technological innovations|不同类型的科学与技术创新','Changes in technology|技术的变革与发展','Impacts and responsibilities in using technology|技术使用中的影响与责任'].map(bi).join('')}
  <h3>Specified Concepts · 特定概念</h3>${bi('Function, Change, Causation|功能、变化、因果')}
+ <h3>Innovation by degree of change · 按变化程度划分创新</h3>
+ ${keys(INNOVATION).map(k=>'<strong>'+bi(INNOVATION[k])+'</strong>'+bi(DEFINITIONS[k])).join('')}
  <h3>Additional Concepts · 附加概念</h3>${bi('Advancement, Replacement, Artificial Intelligence|进步、替代、人工智能')}
  <h3>Learner Profile · 学习者培养目标</h3>${bi('Thinkers, Inquirers, Principled|勤于思考、积极探究、坚持原则')}
  <h3>ATL Skills · 学习方法</h3>${bi('Research, thinking and communication skills|研究、思考和沟通技能')}
@@ -65,7 +68,7 @@ function bookPage(){
  return `<div class="heading"><h2>${bi('Technology Encyclopedia|科技百科')}</h2><p>${player.entries.length} / ${bookIds.length} · Unlocked 已解锁</p>${bi('Complete tasks to collect entries. Tap a collected object to read its story.|完成任务收集词条。点选已收集的物品，阅读它的故事。')}</div>
  <div class="collection">${[...player.entries,...bookIds.filter(id=>!player.entries.includes(id))].map((id,i)=>player.entries.includes(id)?btn('read:'+id,img(id)+bi(getName(id)),'option'):'<div class="locked">'+icon('lock')+bi('Locked|未解锁')+'</div>').join('')}</div>`
 }
-const rounds={guess:'Identify the object|识别物品',function:'Find its function|找出功能',stages:'1 · Restore the stages|恢复历史阶段',timeline:'2 · Place the inventions|科技归位',unknown:'3 · Unknown technology|未知科技挑战',chain:'4 · Development chains|科技发展链',same:'4 · What stayed the same?|什么保持不变？',purpose:'1 · Sort by human needs|根据人类需求分类',help:'2 · Help the community|帮助社区',compare:'Compare technologies|比较科技',reason:'Why did it change?|为什么会发生变化？',recognise:'Recognise the device|识别设备',era:'Find its historical stage|找出历史阶段'}
+const rounds={guess:'Identify the object|识别物品',function:'Find its function|找出功能',stages:'1 · Restore the stages|恢复历史阶段',timeline:'2 · Place the inventions|科技归位',unknown:'3 · Unknown technology|未知科技挑战',chain:'4 · Development chains|科技发展链',same:'4 · What stayed the same?|什么保持不变？',purpose:'1 · Sort by human needs|根据人类需求分类',help:'2 · Help the community|帮助社区',compare:'Degree of change|变化程度',reason:'Why did it change?|为什么会发生变化？',recognise:'Recognise the device|识别设备',era:'Find its historical stage|找出历史阶段'}
 function comparison(id){
  let c=CASES[id]
  return `<div class="compare"><div>${img(c.image)}${bi(c.before)}</div><b>→</b><div>${img(c.after)}${bi(getName(c.after))}</div><p>${bi(c.change)}</p></div>`
@@ -92,7 +95,7 @@ function options(t){
  let placed=sort?sort.placed(tasks,x):[]
  return btn('answer:'+x,top+bi(label(t,x))+(placed.length?'<span class="placed">'+placed.map(y=>img(y)).join('')+'</span>':'')+(used?'<b class="mark">'+(correct?'✓':'×')+'</b>':''),'option '+(used?correct?'good':'bad':''),(used||t.stars?'disabled ':'')+(sort===timelineGame||k==='unknown'||k==='era'?'style="border-top:5px solid '+ERA[x].color+'"':''))
  }).join('')
- return pool+trail+'<div class="options '+k+'" style="--n:'+Math.min(shown.length,5)+'">'+content+'</div>'
+ return pool+trail+'<div class="options '+(k==='compare'?'degree':k)+'" style="--n:'+Math.min(shown.length,5)+'">'+content+'</div>'
 }
 function feedback(t){
  const [,hint,more,whyText]=cues(t)
@@ -120,7 +123,7 @@ function result(){
  return `<article class="panel result">${img(g.image)}<div class="eyebrow">✓ Scene ${current} complete · 第${current}关已完成</div><h2>${bi(g.name)}</h2>
  <strong class="score">★ ${a.recent.score} / ${g.max}</strong>
  <p>${bi('Best '+a.best.score+' ★ · First try '+pct(a.recent.first,g.tasks)+'% · Runs '+a.plays+'|最佳 '+a.best.score+' 星 · 首次答对率 '+pct(a.recent.first,g.tasks)+'% · 完成 '+a.plays+' 次')}</p>
- <p>${bi(['Simple tools count as technology too. They solve human problems.|简单工具也是科技，它们能解决人类的问题。','Human needs may remain similar, but technological solutions continue to develop. These chains compare solutions to the same need.|人类的需求可能保持相似，但解决问题的科技方式却在不断发展。每条链都在比较满足同一需求的方案。','The same technology can meet different needs. Look at how people use it.|同一项科技能满足不同的需求，要看人们怎样使用它。','Your comparison matters. An innovation can also create new challenges.|比较的起点很重要。创新也可能带来新的挑战。'][current-1])}</p>
+ <p>${bi(['Simple tools count as technology too. They solve human problems.|简单工具也是科技，它们能解决人类的问题。','Human needs may remain similar, but technological solutions continue to develop. These chains compare solutions to the same need.|人类的需求可能保持相似，但解决问题的科技方式却在不断发展。每条链都在比较满足同一需求的方案。','The same technology can meet different needs. Look at how people use it.|同一项科技能满足不同的需求，要看人们怎样使用它。','Compare what people could do before and after the change. Even a useful innovation can bring new challenges.|比较变化前后人们能做的事。即使是有用的创新，也可能带来新的挑战。'][current-1])}</p>
  <div class="actions">${b('start:'+(current+1),'Continue to Next Scene →|继续下一关','primary')}${b('start:'+current,'Replay|重玩')}${b('map','Chapter Map|章节地图')}</div></article>`
 }
 function report(){
@@ -134,7 +137,7 @@ function report(){
  <table><thead><tr>${['Dimension|学习维度','Best ★|最佳星数','Mastery|掌握率','First try|首次答对率','Status|状态'].map(x=>'<th>'+bi(x)+'</th>').join('')}</tr></thead>
  <tbody>${GAMES.map(g=>'<tr><td>'+bi(g.dimension)+'</td><td>'+best(g.id)+' / '+g.max+'</td><td>'+pct(best(g.id),g.max)+'%</td><td>'+pct(player.scenes[g.id].best.first,g.tasks)+'%</td><td>'+bi('✓ Done|已完成')+'</td></tr>').join('')}</tbody></table>
  <div class="highlights"><div><b>Strongest · 最强项</b>${bi(top.dimension)}</div><div><b>Practise next · 建议练习</b>${bi(practice.dimension)}</div>${b('start:'+practice.id,pair('Revisit|再挑战',practice.name),'primary')}</div>
- <section class="analysis"><h3>Technology Analysis Card · 科技分析卡</h3><div class="spread"><div>${img(id)}<b>${bi(o.name)}</b></div><div>${bi(ERA[o.historicalStage].name)}${bi(joinPair(byNeed(id),functional(id)))}${bi(joinPair(c.before,INNOVATION[c.type]))}${bi(c.change)}
+ <section class="analysis"><h3>Technology Analysis Card · 科技分析卡</h3><div class="spread"><div>${img(id)}<b>${bi(o.name)}</b></div><div>${bi(ERA[o.historicalStage].name)}${bi(joinPair(byNeed(id),functional(id)))}<b>Degree of change · 变化程度</b>${bi(INNOVATION[c.type])}${bi(joinPair('Compared with|比较对象',c.before))}${bi(c.change)}
  <b>My idea · 我的想法</b><p>${player.reflection?esc(player.reflection):bi('Shared in discussion|已在讨论中分享')}</p></div></div></section>
  <div class="actions">${b('map','Chapter Map|章节地图')}${b('book','Technology Encyclopedia|科技百科')}</div></article>`
 }
@@ -195,7 +198,7 @@ paint()
 
 // Keep the small image set in memory for a class with intermittent connectivity.
 const localArt=[...Object.values(OBJECTS).map(o=>o.image),...Object.values(ERA).map(o=>o.image),
- ...Object.values(CASES).map(c=>c.image==='hand'?'assets/icons/hand.svg':'assets/objects/'+c.image+'.webp'),
+ ...Object.values(CASES).map(c=>objectImage(c.image)),
  'assets/explorer.webp','assets/objects/bag.webp','assets/objects/book.webp',
  ...['compass','book','flag','home','map','star','lock'].map(x=>'assets/icons/'+x+'.svg')]
 const artCache=[...new Set(localArt)].map(async src=>{
